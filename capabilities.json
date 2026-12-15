@@ -136,7 +136,8 @@
                         ]
                     }
                 },
-                "target": { "type": { "text": true } }
+                "target": { "type": { "text": true } },
+                "targetSelection": { "type": { "text": true } }
             }
         },
         "license": {

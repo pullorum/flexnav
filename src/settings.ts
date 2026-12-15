@@ -266,12 +266,19 @@ export class NavigationActionCardSettings extends FormattingSettingsCard {
         value: "",
         placeholder: "Sayfa, yer işareti veya Web URL"
     });
+    targetSelection = new formattingSettings.ItemDropdown({
+        name: "targetSelection",
+        displayName: "Hedef seçimi",
+        items: [],
+        value: { displayName: "Seçiniz", value: "" }
+    });
 
     constructor(
         displayName: string,
         selector: powerbi.data.Selector,
         actionValue: string,
-        targetValue: string
+        targetValue: string,
+        availableTargets: string[]
     ) {
         super();
         this.name = "navigationAction";
@@ -287,7 +294,26 @@ export class NavigationActionCardSettings extends FormattingSettingsCard {
         this.target.altConstantSelector = selector;
         this.target.instanceKind = powerbi.VisualEnumerationInstanceKinds.ConstantOrRule;
         this.target.value = targetValue;
-        this.slices = [this.action, this.target];
+        this.targetSelection.items = availableTargets.map(target => ({
+            displayName: target,
+            value: target
+        }));
+        if (targetValue) {
+            this.targetSelection.value = this.targetSelection.items.find(item => item.value === targetValue) ||
+                { displayName: targetValue, value: targetValue };
+        }
+        this.targetSelection.selector = selector;
+        this.targetSelection.altConstantSelector = selector;
+        this.targetSelection.instanceKind = powerbi.VisualEnumerationInstanceKinds.ConstantOrRule;
+        this.slices = [this.action, this.targetSelection, this.target];
+    }
+
+    onPreProcess(): void {
+        const actionValue = String(this.action.value?.value || "none");
+        const showsSelection = actionValue === "page" || actionValue === "bookmark";
+        const showsUrl = actionValue === "url";
+        this.targetSelection.visible = showsSelection;
+        this.target.visible = showsUrl;
     }
 }
 
@@ -315,7 +341,8 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
 
     addNavigationActionCards(
         categoryColumn: powerbi.DataViewCategoryColumn,
-        host: powerbi.extensibility.visual.IVisualHost
+        host: powerbi.extensibility.visual.IVisualHost,
+        availableTargets: string[]
     ): void {
         const baseCards = this.cards.filter(card => card.name !== "navigationAction");
         const actionCards = (categoryColumn.values || []).map((value, index) => {
@@ -327,6 +354,9 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
             const targetValue = typeof actionObject?.target === "string"
                 ? actionObject.target
                 : "";
+            const selectionValue = typeof actionObject?.targetSelection === "string"
+                ? actionObject.targetSelection
+                : targetValue;
             const selectionId = host.createSelectionIdBuilder()
                 .withCategory(categoryColumn, index)
                 .createSelectionId();
@@ -335,7 +365,8 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
                 String(value),
                 selectionId.getSelector(),
                 actionValue,
-                targetValue
+                selectionValue || targetValue,
+                availableTargets
             );
         });
 

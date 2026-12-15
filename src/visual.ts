@@ -87,7 +87,17 @@ export class Visual implements IVisual {
 
             const categories = options.dataViews?.[0]?.categorical?.categories?.[0];
             if (categories) {
-                this.formattingSettings.addNavigationActionCards(categories, this.host);
+                const actionTargetColumns = options.dataViews?.[0]?.categorical?.values || [];
+                const availableTargets = Array.from(new Set([
+                    ...(categories.values || []).map(value => String(value)),
+                    ...actionTargetColumns
+                        .filter(column =>
+                            column.source?.roles?.navPage ||
+                            column.source?.roles?.navBookmark
+                        )
+                        .flatMap(column => column.values.map(value => String(value)))
+                ])).filter(value => value.length > 0);
+                this.formattingSettings.addNavigationActionCards(categories, this.host, availableTargets);
             }
             const enumValue = (value: powerbi.IEnumMember | undefined, fallback: string): string =>
                 value?.value != null ? String(value.value) : fallback;
@@ -200,9 +210,13 @@ export class Visual implements IVisual {
                 : targetTypeValues?.[index] != null
                     ? String(targetTypeValues[index])
                     : "none";
-            const targetValue = typeof actionObject?.target === "string"
+            const textTarget = typeof actionObject?.target === "string"
                 ? actionObject.target
                 : undefined;
+            const selectionTarget = typeof actionObject?.targetSelection === "string"
+                ? actionObject.targetSelection
+                : undefined;
+            const targetValue = selectionTarget || textTarget;
 
             return {
                 label: String(categoryValue),
