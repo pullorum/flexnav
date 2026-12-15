@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { decodeLicenseText, verifyLicense } from "../src/licensing/licenseVerifier";
-import { canUseFeature } from "../src/licensing/featureEntitlements";
+import { canUseFeature, getNavigationItemLimit } from "../src/licensing/featureEntitlements";
 
 const licenseDirectory = path.resolve(process.cwd(), "license-generator/licenses");
 
@@ -86,4 +86,29 @@ test("free and commercial feature entitlements", () => {
             status: "active"
         }
     }, "themes.custom"), true);
+});
+
+test("limited navigation exposes only two items", () => {
+    const inactive = {
+        status: "expired" as const,
+        remainingTrialDays: 0,
+        message: "Expired"
+    };
+    assert.equal(getNavigationItemLimit(inactive), 2);
+
+    const professional = {
+        status: "active" as const,
+        remainingTrialDays: 0,
+        message: "Active",
+        payload: {
+            productId: "FlexNav" as const,
+            licenseNumber: "FN-PRO",
+            customerName: "Example",
+            edition: "professional" as const,
+            issuedAt: "2026-01-01T00:00:00Z",
+            expiresAt: "2027-01-01T00:00:00Z",
+            status: "active" as const
+        }
+    };
+    assert.equal(getNavigationItemLimit(professional), null);
 });

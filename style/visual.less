@@ -208,6 +208,18 @@
     background: #1d4ed8;
 }
 
+.flexnav-item-disabled,
+.flexnav-item:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
+}
+
+.flexnav-item-disabled:hover,
+.flexnav-item:disabled:hover {
+    background: transparent;
+}
+
 .flexnav-mode-collapsed .flexnav-item,
 .flexnav-mode-iconOnly .flexnav-item {
     justify-content: center;

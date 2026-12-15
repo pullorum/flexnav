@@ -26,3 +26,16 @@ export function canUseFeature(
 
     return FREE_FEATURES.has(feature);
 }
+
+export function getNavigationItemLimit(evaluation: LicenseEvaluation): number | null {
+    if (evaluation.status !== "active" && evaluation.status !== "trial") {
+        return 2;
+    }
+
+    const edition = evaluation.payload?.edition;
+    if (edition === "professional" || edition === "enterprise" || edition === "lifetime") {
+        return null;
+    }
+
+    return 2;
+}

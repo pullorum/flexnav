@@ -1,5 +1,6 @@
 import * as React from "react";
 import { LicenseEvaluation } from "../licensing/licenseTypes";
+import { getNavigationItemLimit } from "../licensing/featureEntitlements";
 
 export interface FlexNavProps {
     title: string;
@@ -58,6 +59,20 @@ export const FlexNav: React.FC<FlexNavProps> = ({
     const [licenseOpen, setLicenseOpen] = React.useState<boolean>(false);
     const [licenseInput, setLicenseInput] = React.useState<string>("");
     const [hoverExpanded, setHoverExpanded] = React.useState<boolean>(false);
+    const navigationItemLimit = getNavigationItemLimit(license);
+
+    React.useEffect(() => {
+        if (license.status === "active" || license.status === "trial") {
+            setLicenseOpen(false);
+            setLicenseInput("");
+        }
+    }, [license.status]);
+
+    React.useEffect(() => {
+        if (navigationItemLimit !== null && activeIndex >= navigationItemLimit) {
+            setActiveIndex(0);
+        }
+    }, [activeIndex, navigationItemLimit]);
 
     const statusLabel = {
         active: "Active",
@@ -66,6 +81,10 @@ export const FlexNav: React.FC<FlexNavProps> = ({
         invalid: "Invalid",
         not_activated: "Not Activated"
     }[license.status];
+    const shouldShowLicenseButton =
+        license.status === "not_activated" ||
+        license.status === "invalid" ||
+        license.status === "expired";
 
     const handleLicenseFile = async (event: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
         const file = event.target.files?.[0];
@@ -100,14 +119,16 @@ export const FlexNav: React.FC<FlexNavProps> = ({
                 "--flexnav-active": theme.activeColor
             } as React.CSSProperties}
         >
-            <button
-                type="button"
-                className="flexnav-license-button"
-                onClick={() => setLicenseOpen(open => !open)}
-                aria-expanded={licenseOpen}
-            >
-                License
-            </button>
+            {shouldShowLicenseButton && (
+                <button
+                    type="button"
+                    className="flexnav-license-button"
+                    onClick={() => setLicenseOpen(open => !open)}
+                    aria-expanded={licenseOpen}
+                >
+                    License
+                </button>
+            )}
             {licenseOpen && (
                 <aside className="flexnav-license-panel" aria-label="License management">
                     <strong>FlexNav Licensing</strong>
@@ -172,21 +193,26 @@ export const FlexNav: React.FC<FlexNavProps> = ({
                             <strong>No navigation items</strong>
                             <span>Bind Navigation Items in the Fields pane.</span>
                         </div>
-                    ) : items.map((item, index) => (
+                    ) : items.map((item, index) => {
+                        const navigationDisabled =
+                            navigationItemLimit !== null && index >= navigationItemLimit;
+                        const itemIsActive = activeIndex === index && !navigationDisabled;
+                        return (
                         <button
                             type="button"
                             key={`${item.label}-${index}`}
-                            className={`flexnav-item${activeIndex === index ? " flexnav-item-active" : ""}`}
+                            className={`flexnav-item${itemIsActive ? " flexnav-item-active" : ""}${navigationDisabled ? " flexnav-item-disabled" : ""}`}
                             style={{
                                 color: theme.textColor,
                                 fontSize: `${typography.fontSize}px`,
                                 fontWeight: typography.bold ? 700 : 400,
                                 letterSpacing: `${typography.letterSpacing}px`,
                                 textAlign: typography.textAlignment,
-                                background: activeIndex === index ? theme.activeColor : undefined
+                                background: itemIsActive ? theme.activeColor : undefined
                             }}
                             title={item.label}
-                            aria-current={activeIndex === index ? "page" : undefined}
+                            aria-current={itemIsActive ? "page" : undefined}
+                            disabled={navigationDisabled}
                             onClick={() => handleSelect(index, item.target)}
                         >
                             <span
@@ -203,7 +229,8 @@ export const FlexNav: React.FC<FlexNavProps> = ({
                             </span>
                             {showText && <span className="flexnav-item-label">{item.label}</span>}
                         </button>
-                    ))}
+                        );
+                    })}
                 </nav>
             </section>
         </div>
