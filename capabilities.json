@@ -123,6 +123,22 @@
                 "borderWidth": { "type": { "numeric": true } }
             }
         },
+        "navigationAction": {
+            "properties": {
+                "action": {
+                    "type": {
+                        "enumeration": [
+                            { "displayName": "None", "value": "none" },
+                            { "displayName": "Page", "value": "page" },
+                            { "displayName": "Bookmark", "value": "bookmark" },
+                            { "displayName": "Web URL", "value": "url" },
+                            { "displayName": "Back", "value": "back" }
+                        ]
+                    }
+                },
+                "target": { "type": { "text": true } }
+            }
+        },
         "license": {
             "properties": {
                 "licenseText": { "type": { "text": true } }

@@ -86,8 +86,9 @@ export class Visual implements IVisual {
                 "expanded" | "collapsed" | "iconText" | "iconOnly" | "hoverExpandable";
 
             const categories = options.dataViews?.[0]?.categorical?.categories?.[0];
-            const targetValues = options.dataViews?.[0]?.categorical?.values?.[0]?.values;
-
+            if (categories) {
+                this.formattingSettings.addNavigationActionCards(categories, this.host);
+            }
             const enumValue = (value: powerbi.IEnumMember | undefined, fallback: string): string =>
                 value?.value != null ? String(value.value) : fallback;
 
@@ -192,15 +193,25 @@ export class Visual implements IVisual {
         const targetTypeValues = valuesByRole("navTargetType");
         const pageValues = valuesByRole("navPage");
         const bookmarkValues = valuesByRole("navBookmark");
-        const items: NavigationTarget[] = (categories?.values || []).map((categoryValue, index) => ({
-            label: String(categoryValue),
-            targetType: normalizeNavigationTargetType(
-                targetTypeValues?.[index] != null ? String(targetTypeValues[index]) : undefined
-            ),
-            url: urlValues?.[index] != null ? String(urlValues[index]) : undefined,
-            page: pageValues?.[index] != null ? String(pageValues[index]) : undefined,
-            bookmark: bookmarkValues?.[index] != null ? String(bookmarkValues[index]) : undefined
-        }));
+        const items: NavigationTarget[] = (categories?.values || []).map((categoryValue, index) => {
+            const actionObject = categories.objects?.[index]?.navigationAction as powerbi.DataViewObject | undefined;
+            const actionValue = typeof actionObject?.action === "string"
+                ? actionObject.action
+                : targetTypeValues?.[index] != null
+                    ? String(targetTypeValues[index])
+                    : "none";
+            const targetValue = typeof actionObject?.target === "string"
+                ? actionObject.target
+                : undefined;
+
+            return {
+                label: String(categoryValue),
+                targetType: normalizeNavigationTargetType(actionValue),
+                url: targetValue || (urlValues?.[index] != null ? String(urlValues[index]) : undefined),
+                page: targetValue || (pageValues?.[index] != null ? String(pageValues[index]) : undefined),
+                bookmark: targetValue || (bookmarkValues?.[index] != null ? String(bookmarkValues[index]) : undefined)
+            };
+        });
 
         const theme = {
             textColor: this.formattingSettings.themeCard.textColor.value?.value || "#F9FAFB",
@@ -248,6 +259,10 @@ export class Visual implements IVisual {
             license: this.licenseEvaluation,
             onLicenseText: activateLicense || (() => undefined),
             onNavigate: (target: NavigationTarget) => {
+                if (target.targetType === "back") {
+                    window.history.back();
+                    return;
+                }
                 const resolvedUrl = resolveNavigationTarget(target, window.location.href);
                 if (resolvedUrl) {
                     this.host.launchUrl(resolvedUrl);

@@ -1,4 +1,4 @@
-export type NavigationTargetType = "url" | "page" | "bookmark";
+export type NavigationTargetType = "none" | "url" | "page" | "bookmark" | "back";
 
 export interface NavigationTarget {
     label: string;
@@ -10,6 +10,12 @@ export interface NavigationTarget {
 
 export function normalizeNavigationTargetType(value?: string): NavigationTargetType {
     const normalized = String(value || "").trim().toLowerCase();
+    if (normalized === "none" || normalized === "yok") {
+        return "none";
+    }
+    if (normalized === "back" || normalized === "geri") {
+        return "back";
+    }
     if (normalized === "page" || normalized === "report page") {
         return "page";
     }

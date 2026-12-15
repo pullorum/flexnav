@@ -246,6 +246,51 @@ class LicenseCardSettings extends FormattingSettingsCard {
     slices: Array<FormattingSettingsSlice> = [this.licenseText];
 }
 
+export class NavigationActionCardSettings extends FormattingSettingsCard {
+    action = new formattingSettings.ItemDropdown({
+        name: "action",
+        displayName: "Eylem",
+        items: [
+            { displayName: "Yok", value: "none" },
+            { displayName: "Sayfa", value: "page" },
+            { displayName: "Yer İşareti", value: "bookmark" },
+            { displayName: "Web URL", value: "url" },
+            { displayName: "Geri", value: "back" }
+        ],
+        value: { displayName: "Yok", value: "none" }
+    });
+
+    target = new formattingSettings.TextInput({
+        name: "target",
+        displayName: "Hedef",
+        value: "",
+        placeholder: "Sayfa, yer işareti veya Web URL"
+    });
+
+    constructor(
+        displayName: string,
+        selector: powerbi.data.Selector,
+        actionValue: string,
+        targetValue: string
+    ) {
+        super();
+        this.name = "navigationAction";
+        this.displayName = displayName;
+
+        this.action.selector = selector;
+        this.action.altConstantSelector = selector;
+        this.action.instanceKind = powerbi.VisualEnumerationInstanceKinds.ConstantOrRule;
+        this.action.value = this.action.items.find(item => item.value === actionValue) ||
+            { displayName: "Yok", value: "none" };
+
+        this.target.selector = selector;
+        this.target.altConstantSelector = selector;
+        this.target.instanceKind = powerbi.VisualEnumerationInstanceKinds.ConstantOrRule;
+        this.target.value = targetValue;
+        this.slices = [this.action, this.target];
+    }
+}
+
 /**
 * visual settings model class
 *
@@ -259,7 +304,7 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     shapeCard = new ShapeCardSettings();
     licenseCard = new LicenseCardSettings();
 
-    cards = [
+    cards: formattingSettings.Cards[] = [
         this.generalCard,
         this.themeCard,
         this.typographyCard,
@@ -267,4 +312,33 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
         this.shapeCard,
         this.licenseCard
     ];
+
+    addNavigationActionCards(
+        categoryColumn: powerbi.DataViewCategoryColumn,
+        host: powerbi.extensibility.visual.IVisualHost
+    ): void {
+        const baseCards = this.cards.filter(card => card.name !== "navigationAction");
+        const actionCards = (categoryColumn.values || []).map((value, index) => {
+            const categoryObjects = categoryColumn.objects?.[index];
+            const actionObject = categoryObjects?.navigationAction as powerbi.DataViewObject | undefined;
+            const actionValue = typeof actionObject?.action === "string"
+                ? actionObject.action
+                : "none";
+            const targetValue = typeof actionObject?.target === "string"
+                ? actionObject.target
+                : "";
+            const selectionId = host.createSelectionIdBuilder()
+                .withCategory(categoryColumn, index)
+                .createSelectionId();
+
+            return new NavigationActionCardSettings(
+                String(value),
+                selectionId.getSelector(),
+                actionValue,
+                targetValue
+            );
+        });
+
+        this.cards = [...baseCards, ...actionCards];
+    }
 }
