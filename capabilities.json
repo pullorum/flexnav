@@ -9,21 +9,6 @@
             "displayName": "Navigation Target URLs",
             "name": "navTarget",
             "kind": "Measure"
-        },
-        {
-            "displayName": "Navigation Target Type",
-            "name": "navTargetType",
-            "kind": "Grouping"
-        },
-        {
-            "displayName": "Report Page",
-            "name": "navPage",
-            "kind": "Grouping"
-        },
-        {
-            "displayName": "Bookmark",
-            "name": "navBookmark",
-            "kind": "Grouping"
         }
     ],
     "objects": {
@@ -129,15 +114,12 @@
                     "type": {
                         "enumeration": [
                             { "displayName": "None", "value": "none" },
-                            { "displayName": "Page", "value": "page" },
-                            { "displayName": "Bookmark", "value": "bookmark" },
                             { "displayName": "Web URL", "value": "url" },
                             { "displayName": "Back", "value": "back" }
                         ]
                     }
                 },
-                "target": { "type": { "text": true } },
-                "targetSelection": { "type": { "text": true } }
+                "target": { "type": { "text": true } }
             }
         },
         "license": {
@@ -162,21 +144,6 @@
                         {
                             "for": {
                                 "in": "navTarget"
-                            }
-                        },
-                        {
-                            "for": {
-                                "in": "navTargetType"
-                            }
-                        },
-                        {
-                            "for": {
-                                "in": "navPage"
-                            }
-                        },
-                        {
-                            "for": {
-                                "in": "navBookmark"
                             }
                         }
                     ]

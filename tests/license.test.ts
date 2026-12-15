@@ -114,10 +114,10 @@ test("limited navigation exposes only two items", () => {
     assert.equal(getNavigationItemLimit(professional), null);
 });
 
-test("navigation target types resolve URL, page, and bookmark links", () => {
-    assert.equal(normalizeNavigationTargetType("Report Page"), "page");
-    assert.equal(normalizeNavigationTargetType("Bookmark"), "bookmark");
+test("navigation target types resolve supported URL and back actions", () => {
     assert.equal(normalizeNavigationTargetType("https://example.com"), "url");
+    assert.equal(normalizeNavigationTargetType("Web URL"), "url");
+    assert.equal(normalizeNavigationTargetType("Geri"), "back");
 
     assert.equal(
         resolveNavigationTarget({
@@ -128,21 +128,8 @@ test("navigation target types resolve URL, page, and bookmark links", () => {
         "https://example.com/docs"
     );
 
-    assert.equal(
-        resolveNavigationTarget({
-            label: "Sales",
-            targetType: "page",
-            page: "ReportSectionSales"
-        }, "https://app.powerbi.com/groups/1/reports/2/ReportSection1"),
-        "https://app.powerbi.com/groups/1/reports/2/ReportSection1?page=ReportSectionSales"
-    );
-
-    assert.equal(
-        resolveNavigationTarget({
-            label: "Saved view",
-            targetType: "bookmark",
-            bookmark: "BookmarkSales"
-        }, "https://app.powerbi.com/groups/1/reports/2/ReportSection1?page=ReportSectionSales"),
-        "https://app.powerbi.com/groups/1/reports/2/ReportSection1?page=ReportSectionSales&bookmark=BookmarkSales"
-    );
+    assert.equal(resolveNavigationTarget({
+        label: "Unsupported page",
+        targetType: "none"
+    }, "https://app.powerbi.com/groups/1/reports/2/ReportSection1"), undefined);
 });
