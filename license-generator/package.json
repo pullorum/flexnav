@@ -1,0 +1,10 @@
+{
+  "name": "flexnav-license-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Owner-only offline license generator for FlexNav",
+  "scripts": {
+    "generate-keys": "node generate-keys.js",
+    "generate-license": "node generate-license.js"
+  }
+}

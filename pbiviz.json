@@ -1,0 +1,26 @@
+{
+  "visual": {
+    "name": "FlexNav",
+    "displayName": "FlexNav",
+    "guid": "FlexNav7B5D4A3B5D1245C8A1E8C2F4E9D6B101",
+    "visualClassName": "Visual",
+    "version": "1.0.0.0",
+    "description": "Commercial-grade customizable navigation sidebar for Power BI.",
+    "supportUrl": "https://pullorum.github.io/flexnav/",
+    "gitHubUrl": ""
+  },
+  "apiVersion": "5.11.1",
+  "author": {
+    "name": "Halil YILMAZ",
+    "email": ""
+  },
+  "assets": {
+    "icon": "assets/icon.png"
+  },
+  "externalJS": null,
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": [],
+  "version": "1.0.0.0"
+}

@@ -1,0 +1,141 @@
+{
+    "dataRoles": [
+        {
+            "displayName": "Navigation Items",
+            "name": "navLabel",
+            "kind": "Grouping"
+        },
+        {
+            "displayName": "Navigation Target URLs",
+            "name": "navTarget",
+            "kind": "Measure"
+        }
+    ],
+    "objects": {
+        "general": {
+            "properties": {
+                "title": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "backgroundColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "width": {
+                    "type": {
+                        "numeric": true
+                    }
+                }
+                ,
+                "position": {
+                    "type": {
+                        "enumeration": [
+                            { "displayName": "Left", "value": "left" },
+                            { "displayName": "Right", "value": "right" },
+                            { "displayName": "Top", "value": "top" },
+                            { "displayName": "Bottom", "value": "bottom" },
+                            { "displayName": "Floating", "value": "floating" },
+                            { "displayName": "Popup", "value": "popup" }
+                        ]
+                    }
+                },
+                "displayMode": {
+                    "type": {
+                        "enumeration": [
+                            { "displayName": "Expanded", "value": "expanded" },
+                            { "displayName": "Collapsed", "value": "collapsed" },
+                            { "displayName": "Icon + text", "value": "iconText" },
+                            { "displayName": "Icon only", "value": "iconOnly" },
+                            { "displayName": "Hover expandable", "value": "hoverExpandable" }
+                        ]
+                    }
+                }
+            }
+        },
+        "theme": {
+            "properties": {
+                "textColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "activeColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "hoverColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "iconColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "borderColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "borderRadius": { "type": { "numeric": true } },
+                "opacity": { "type": { "numeric": true } },
+                "padding": { "type": { "numeric": true } }
+            }
+        },
+        "typography": {
+            "properties": {
+                "fontFamily": { "type": { "formatting": { "fontFamily": true } } },
+                "fontSize": { "type": { "formatting": { "fontSize": true } } },
+                "bold": { "type": { "bool": true } },
+                "letterSpacing": { "type": { "numeric": true } },
+                "textAlignment": {
+                    "type": {
+                        "enumeration": [
+                            { "displayName": "Left", "value": "left" },
+                            { "displayName": "Center", "value": "center" },
+                            { "displayName": "Right", "value": "right" }
+                        ]
+                    }
+                }
+            }
+        },
+        "icons": {
+            "properties": {
+                "iconStyle": {
+                    "type": {
+                        "enumeration": [
+                            { "displayName": "Number", "value": "number" },
+                            { "displayName": "Dot", "value": "dot" },
+                            { "displayName": "Chevron", "value": "chevron" }
+                        ]
+                    }
+                },
+                "iconSize": { "type": { "numeric": true } }
+            }
+        },
+        "shape": {
+            "properties": {
+                "shadow": { "type": { "bool": true } },
+                "borderWidth": { "type": { "numeric": true } }
+            }
+        },
+        "license": {
+            "properties": {
+                "licenseText": { "type": { "text": true } }
+            }
+        }
+    },
+    "dataViewMappings": [
+        {
+            "categorical": {
+                "categories": {
+                    "for": {
+                        "in": "navLabel"
+                    },
+                    "dataReductionAlgorithm": {
+                        "top": {}
+                    }
+                },
+                "values": {
+                    "select": [
+                        {
+                            "for": {
+                                "in": "navTarget"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "privileges": []
+}

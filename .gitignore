@@ -1,0 +1,8 @@
+license-generator/private-key.pem
+license-generator/private-key.json
+license-generator/licenses/*.key.txt
+license-generator/licenses/*.license
+node_modules/
+dist/
+.tmp/
+webpack.statistics*.html
