@@ -9,6 +9,21 @@
             "displayName": "Navigation Target URLs",
             "name": "navTarget",
             "kind": "Measure"
+        },
+        {
+            "displayName": "Navigation Target Type",
+            "name": "navTargetType",
+            "kind": "Grouping"
+        },
+        {
+            "displayName": "Report Page",
+            "name": "navPage",
+            "kind": "Grouping"
+        },
+        {
+            "displayName": "Bookmark",
+            "name": "navBookmark",
+            "kind": "Grouping"
         }
     ],
     "objects": {
@@ -130,6 +145,21 @@
                         {
                             "for": {
                                 "in": "navTarget"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "navTargetType"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "navPage"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "navBookmark"
                             }
                         }
                     ]

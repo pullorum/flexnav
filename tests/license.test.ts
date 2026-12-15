@@ -5,6 +5,7 @@ import test from "node:test";
 
 import { decodeLicenseText, verifyLicense } from "../src/licensing/licenseVerifier";
 import { canUseFeature, getNavigationItemLimit } from "../src/licensing/featureEntitlements";
+import { normalizeNavigationTargetType, resolveNavigationTarget } from "../src/navigation/navigationTargets";
 
 const licenseDirectory = path.resolve(process.cwd(), "license-generator/licenses");
 
@@ -111,4 +112,37 @@ test("limited navigation exposes only two items", () => {
         }
     };
     assert.equal(getNavigationItemLimit(professional), null);
+});
+
+test("navigation target types resolve URL, page, and bookmark links", () => {
+    assert.equal(normalizeNavigationTargetType("Report Page"), "page");
+    assert.equal(normalizeNavigationTargetType("Bookmark"), "bookmark");
+    assert.equal(normalizeNavigationTargetType("https://example.com"), "url");
+
+    assert.equal(
+        resolveNavigationTarget({
+            label: "External",
+            targetType: "url",
+            url: "https://example.com/docs"
+        }, "https://app.powerbi.com/groups/1/reports/2/ReportSection1"),
+        "https://example.com/docs"
+    );
+
+    assert.equal(
+        resolveNavigationTarget({
+            label: "Sales",
+            targetType: "page",
+            page: "ReportSectionSales"
+        }, "https://app.powerbi.com/groups/1/reports/2/ReportSection1"),
+        "https://app.powerbi.com/groups/1/reports/2/ReportSection1?page=ReportSectionSales"
+    );
+
+    assert.equal(
+        resolveNavigationTarget({
+            label: "Saved view",
+            targetType: "bookmark",
+            bookmark: "BookmarkSales"
+        }, "https://app.powerbi.com/groups/1/reports/2/ReportSection1?page=ReportSectionSales"),
+        "https://app.powerbi.com/groups/1/reports/2/ReportSection1?page=ReportSectionSales&bookmark=BookmarkSales"
+    );
 });

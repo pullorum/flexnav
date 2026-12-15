@@ -1,6 +1,7 @@
 import * as React from "react";
 import { LicenseEvaluation } from "../licensing/licenseTypes";
 import { getNavigationItemLimit } from "../licensing/featureEntitlements";
+import { NavigationTarget } from "../navigation/navigationTargets";
 
 export interface FlexNavProps {
     title: string;
@@ -8,8 +9,8 @@ export interface FlexNavProps {
     width: number;
     position: "left" | "right" | "top" | "bottom" | "floating" | "popup";
     displayMode: "expanded" | "collapsed" | "iconText" | "iconOnly" | "hoverExpandable";
-    items: Array<{ label: string; target?: string }>;
-    onNavigate: (target?: string) => void;
+    items: NavigationTarget[];
+    onNavigate: (target: NavigationTarget) => void;
     theme: {
         textColor: string;
         activeColor: string;
@@ -90,7 +91,7 @@ export const FlexNav: React.FC<FlexNavProps> = ({
         onLicenseText(text);
     };
 
-    const handleSelect = (index: number, target?: string): void => {
+    const handleSelect = (index: number, target: NavigationTarget): void => {
         setActiveIndex(index);
         onNavigate(target);
         if (position === "popup") {
@@ -224,7 +225,7 @@ export const FlexNav: React.FC<FlexNavProps> = ({
                             title={item.label}
                             aria-current={itemIsActive ? "page" : undefined}
                             disabled={navigationDisabled}
-                            onClick={() => handleSelect(index, item.target)}
+                            onClick={() => handleSelect(index, item)}
                         >
                             <span
                                 className="flexnav-item-icon"

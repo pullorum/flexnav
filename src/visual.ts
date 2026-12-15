@@ -40,6 +40,11 @@ import { VisualFormattingSettingsModel } from "./settings";
 import { FlexNav } from "./components/FlexNav";
 import { verifyLicense } from "./licensing/licenseVerifier";
 import { LicenseEvaluation } from "./licensing/licenseTypes";
+import {
+    NavigationTarget,
+    normalizeNavigationTargetType,
+    resolveNavigationTarget
+} from "./navigation/navigationTargets";
 
 export class Visual implements IVisual {
     private events: IVisualEventService;
@@ -82,10 +87,6 @@ export class Visual implements IVisual {
 
             const categories = options.dataViews?.[0]?.categorical?.categories?.[0];
             const targetValues = options.dataViews?.[0]?.categorical?.values?.[0]?.values;
-            const items = (categories?.values || []).map((categoryValue, index) => ({
-                label: String(categoryValue),
-                target: targetValues?.[index] != null ? String(targetValues[index]) : undefined
-            }));
 
             const enumValue = (value: powerbi.IEnumMember | undefined, fallback: string): string =>
                 value?.value != null ? String(value.value) : fallback;
@@ -184,10 +185,21 @@ export class Visual implements IVisual {
             "expanded"
         ) as "expanded" | "collapsed" | "iconText" | "iconOnly" | "hoverExpandable";
         const categories = options.dataViews?.[0]?.categorical?.categories?.[0];
-        const targetValues = options.dataViews?.[0]?.categorical?.values?.[0]?.values;
-        const items = (categories?.values || []).map((categoryValue, index) => ({
+        const valueColumns = options.dataViews?.[0]?.categorical?.values;
+        const valuesByRole = (roleName: string): powerbi.PrimitiveValue[] | undefined =>
+            valueColumns?.find(column => column.source?.roles?.[roleName])?.values;
+        const urlValues = valuesByRole("navTarget");
+        const targetTypeValues = valuesByRole("navTargetType");
+        const pageValues = valuesByRole("navPage");
+        const bookmarkValues = valuesByRole("navBookmark");
+        const items: NavigationTarget[] = (categories?.values || []).map((categoryValue, index) => ({
             label: String(categoryValue),
-            target: targetValues?.[index] != null ? String(targetValues[index]) : undefined
+            targetType: normalizeNavigationTargetType(
+                targetTypeValues?.[index] != null ? String(targetTypeValues[index]) : undefined
+            ),
+            url: urlValues?.[index] != null ? String(urlValues[index]) : undefined,
+            page: pageValues?.[index] != null ? String(pageValues[index]) : undefined,
+            bookmark: bookmarkValues?.[index] != null ? String(bookmarkValues[index]) : undefined
         }));
 
         const theme = {
@@ -235,9 +247,10 @@ export class Visual implements IVisual {
             shape,
             license: this.licenseEvaluation,
             onLicenseText: activateLicense || (() => undefined),
-            onNavigate: (target?: string) => {
-                if (target && /^https?:\/\//i.test(target)) {
-                    this.host.launchUrl(target);
+            onNavigate: (target: NavigationTarget) => {
+                const resolvedUrl = resolveNavigationTarget(target, window.location.href);
+                if (resolvedUrl) {
+                    this.host.launchUrl(resolvedUrl);
                 }
             }
         }));
