@@ -81,10 +81,6 @@ export const FlexNav: React.FC<FlexNavProps> = ({
         invalid: "Invalid",
         not_activated: "Not Activated"
     }[license.status];
-    const shouldShowLicenseButton =
-        license.status === "not_activated" ||
-        license.status === "invalid" ||
-        license.status === "expired";
 
     const handleLicenseFile = async (event: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
         const file = event.target.files?.[0];
@@ -119,19 +115,18 @@ export const FlexNav: React.FC<FlexNavProps> = ({
                 "--flexnav-active": theme.activeColor
             } as React.CSSProperties}
         >
-            {shouldShowLicenseButton && (
-                <button
-                    type="button"
-                    className="flexnav-license-button"
-                    onClick={() => setLicenseOpen(open => !open)}
-                    aria-expanded={licenseOpen}
-                >
-                    License
-                </button>
-            )}
             {licenseOpen && (
                 <aside className="flexnav-license-panel" aria-label="License management">
-                    <strong>FlexNav Licensing</strong>
+                    <div className="flexnav-license-heading">
+                        <strong>FlexNav Licensing</strong>
+                        <button
+                            type="button"
+                            aria-label="Close license panel"
+                            onClick={() => setLicenseOpen(false)}
+                        >
+                            ×
+                        </button>
+                    </div>
                     <dl>
                         <div><dt>Status</dt><dd>{statusLabel}</dd></div>
                         <div><dt>Edition</dt><dd>{license.payload?.edition || "-"}</dd></div>
@@ -142,19 +137,25 @@ export const FlexNav: React.FC<FlexNavProps> = ({
                             <div><dt>Remaining trial days</dt><dd>{license.remainingTrialDays}</dd></div>
                         )}
                     </dl>
-                    <textarea
-                        aria-label="License key"
-                        value={licenseInput}
-                        onChange={event => setLicenseInput(event.target.value)}
-                        placeholder="Paste license key"
-                    />
-                    <div className="flexnav-license-actions">
-                        <button type="button" onClick={() => onLicenseText(licenseInput)}>Activate key</button>
-                        <label>
-                            Import .license
-                            <input type="file" accept=".license,.json" onChange={handleLicenseFile} />
-                        </label>
-                    </div>
+                    {(license.status === "not_activated" ||
+                        license.status === "invalid" ||
+                        license.status === "expired") && (
+                        <>
+                            <textarea
+                                aria-label="License key"
+                                value={licenseInput}
+                                onChange={event => setLicenseInput(event.target.value)}
+                                placeholder="Paste license key"
+                            />
+                            <div className="flexnav-license-actions">
+                                <button type="button" onClick={() => onLicenseText(licenseInput)}>Activate key</button>
+                                <label>
+                                    Import .license
+                                    <input type="file" accept=".license,.json" onChange={handleLicenseFile} />
+                                </label>
+                            </div>
+                        </>
+                    )}
                     <p>{license.message}</p>
                 </aside>
             )}
@@ -186,6 +187,16 @@ export const FlexNav: React.FC<FlexNavProps> = ({
                 <header className="flexnav-header">
                     <div className="flexnav-mark" aria-hidden="true">FN</div>
                     {showText && <h1 className="flexnav-title">{title || "FlexNav"}</h1>}
+                    <button
+                        type="button"
+                        className="flexnav-menu-button"
+                        aria-label="Open FlexNav menu"
+                        aria-expanded={licenseOpen}
+                        onClick={() => setLicenseOpen(open => !open)}
+                        title="Menu"
+                    >
+                        <span aria-hidden="true">•••</span>
+                    </button>
                 </header>
                 <nav className="flexnav-items" aria-label={title || "FlexNav"}>
                     {items.length === 0 ? (
